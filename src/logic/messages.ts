@@ -2,11 +2,11 @@ const messages = {
   Fajr: 'Time to pray Fajr.',
   Dhuhr: 'Time to pray Dohar.',
   PreAsrJoomoor:
-    '25 minutes left to pray Dohar, according to the Joomoor position.',
+    '25 minutes left to pray Dohar, according to the Hunbali position.',
   PreAsrHanafi:
-    '25 minutes left to pray Dohar, according to the Hanafi position.',
-  AsrJoomoor: 'Time to pray Asar, according to the Joomoor position.',
-  AsrHanafi: 'Time to pray Asar, according to the Hanafi position.',
+    '25 minutes left to pray Dohar, according to the Hunuhfi position.',
+  AsrJoomoor: 'Time to pray Asar, according to the Hunbali position.',
+  AsrHanafi: 'Time to pray Asar, according to the Hunuhfi position.',
   PreMaghrib: '25 minutes left to pray Asar.',
   Maghrib: 'Time to pray Maghrib.',
   PreIsha: '25 minutes left to pray Maghrib.',
