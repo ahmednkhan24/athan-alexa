@@ -4,7 +4,8 @@ export type Timings = {
   Sunrise: string;
   Fajr: string;
   Dhuhr: string;
-  Asr: string;
+  Asr: string; // Jumhur (Standard) Asr
+  AsrHanafi: string;
   Maghrib: string;
   Isha: string;
 };
@@ -15,13 +16,13 @@ export type AllTimings = Timings & {
   Midnight: string;
 };
 
-const fetchPrayers = async () => {
+const fetchTimings = async (school: 0 | 1) => {
   const params = {
     city: 'Streamwood',
     state: 'Illinois',
     country: 'US',
     method: 2, // ISNA
-    school: 1, // Standard -> 0; 1 -> Hanafi
+    school, // Standard (Jumhur) -> 0; 1 -> Hanafi
     tune: '0,0,0,0,0,0,0,0,0'
   };
 
@@ -30,9 +31,22 @@ const fetchPrayers = async () => {
   if (athanResponse.status !== 200) {
     return null;
   }
-  const { timings } = athanResponse.data.data;
 
-  return timings as AllTimings;
+  return athanResponse.data.data.timings as Omit<AllTimings, 'AsrHanafi'>;
+};
+
+const fetchPrayers = async () => {
+  const [jumhur, hanafi] = await Promise.all([
+    fetchTimings(0),
+    fetchTimings(1)
+  ]);
+
+  if (!jumhur || !hanafi) {
+    return null;
+  }
+
+  // Asr is the only prayer that differs between schools
+  return { ...jumhur, AsrHanafi: hanafi.Asr } as AllTimings;
 };
 
 export default fetchPrayers;

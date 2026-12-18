@@ -14,9 +14,10 @@ describe('Index', () => {
   });
 
   beforeEach(() => {
-    (fetchPrayers as any).mockImplementation(
-      () => apiResponse.data.data.timings
-    );
+    (fetchPrayers as any).mockImplementation(() => ({
+      ...apiResponse.data.data.timings,
+      AsrHanafi: '18:20'
+    }));
   });
 
   afterEach(() => {
@@ -32,21 +33,23 @@ describe('Index', () => {
       Isha: '20:58'
     };
 
-    const actual = filterPrayers(apiResponse.data.data.timings);
+    const actual = filterPrayers(apiResponse.data.data.timings as any);
     expect(actual).toEqual(expected);
   });
 
   it('main', async () => {
     const prayerReminders = await main();
 
-    Object.values(messages).forEach((message, index) => {
-      const alexaMessage =
-        prayerReminders[index].alertInfo.spokenInfo.content[0].text;
+    expect(prayerReminders).toHaveLength(Object.keys(messages).length);
+    expect(Object.values(messages).join()).not.toMatch(/Sunrise|PreFajr/);
 
-      // const alexaTime = prayerReminders[index].trigger.scheduledTime;
-      // console.log(`alexa message: ${alexaMessage}, alexa time: ${alexaTime}\n`);
+    const texts = prayerReminders.map(
+      (r) => r.alertInfo.spokenInfo.content[0].text
+    );
+    const times = prayerReminders.map((r) => r.trigger.scheduledTime);
 
-      expect(message).toEqual(alexaMessage);
-    });
+    expect([...texts].sort()).toEqual(Object.values(messages).sort());
+    expect(times).toEqual([...times].sort());
+    expect(texts.filter((text) => /Asar/.test(text))).toHaveLength(3);
   });
 });

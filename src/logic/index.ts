@@ -7,13 +7,6 @@ import {
 import createReminderRequest from './createReminderRequest';
 import messages from './messages';
 
-export const createPrayerArray = (prayers: Timings) =>
-  Object.keys(prayers).map((prayer) => ({
-    prayer,
-    time: createMomentTime(prayers[prayer]),
-    message: messages[prayer] as string
-  }));
-
 export const filterPrayers = (prayers: AllTimings): Timings => {
   const toRemove = ['Sunrise', 'Sunset', 'Imsak', 'Midnight'];
   toRemove.forEach((value) => delete prayers[value]);
@@ -26,27 +19,34 @@ export const main = async () => {
     return null;
   }
 
-  const { Sunrise } = apiTimes;
   const filteredPrayers = filterPrayers(apiTimes);
-  const prayerTimes = createPrayerArray(filteredPrayers);
+  const { Fajr, Dhuhr, Asr, AsrHanafi, Maghrib, Isha } = filteredPrayers;
 
-  const twentyFiveMinuteReminder = (
-    index: number,
-    prayer: string,
-    time: string
-  ) => {
-    prayerTimes.splice(index, 0, {
-      prayer,
-      time: subtractAndFormat(createMomentObject(time), 25),
-      message: messages[prayer]
-    });
-  };
+  const reminder = (prayer: string, time: string) => ({
+    prayer,
+    time: subtractAndFormat(createMomentObject(createMomentTime(time)), 25),
+    message: messages[prayer] as string
+  });
+  const prayer = (name: string, time: string) => ({
+    prayer: name,
+    time: createMomentTime(time),
+    message: messages[name] as string
+  });
 
-  twentyFiveMinuteReminder(1, 'PreSunrise', createMomentTime(Sunrise));
-  twentyFiveMinuteReminder(3, 'PreAsr', prayerTimes[3].time);
-  twentyFiveMinuteReminder(5, 'PreMaghrib', prayerTimes[5].time);
-  twentyFiveMinuteReminder(7, 'PreIsha', prayerTimes[7].time);
-  twentyFiveMinuteReminder(9, 'PreFajr', prayerTimes[0].time);
+  // Dhuhr ends when Asr begins, which differs by school; both Asr variants
+  // end when Maghrib begins. Sorted chronologically (stable for equal times).
+  const prayerTimes = [
+    prayer('Fajr', Fajr),
+    prayer('Dhuhr', Dhuhr),
+    reminder('PreAsrJoomoor', Asr),
+    prayer('AsrJoomoor', Asr),
+    reminder('PreAsrHanafi', AsrHanafi),
+    prayer('AsrHanafi', AsrHanafi),
+    reminder('PreMaghrib', Maghrib),
+    prayer('Maghrib', Maghrib),
+    reminder('PreIsha', Isha),
+    prayer('Isha', Isha)
+  ].sort((a, b) => a.time.localeCompare(b.time));
 
   return prayerTimes.map((prayerTime) =>
     createReminderRequest(prayerTime.time, prayerTime.message)
