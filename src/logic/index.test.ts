@@ -50,6 +50,6 @@ describe('Index', () => {
 
     expect([...texts].sort()).toEqual(Object.values(messages).sort());
     expect(times).toEqual([...times].sort());
-    expect(texts.filter((text) => /Asar/.test(text))).toHaveLength(3);
+    expect(texts.filter((text) => /uh sir/.test(text))).toHaveLength(3);
   });
 });
